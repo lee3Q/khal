@@ -641,7 +641,6 @@ class Event:
         day_end = self._locale["local_timezone"].localize(
             dt.datetime.combine(relative_to_end, dt.time.max),
         )
-        next_day_start = day_start + dt.timedelta(days=1)
 
         allday = isinstance(self, AllDayEvent)
 
@@ -682,7 +681,11 @@ class Event:
             attributes["start-style"] = attributes["start-time"]
             tostr = "-"
 
-        if end_local_datetime in [day_end, next_day_start]:
+        ends_at_midnight = (
+            end_local_datetime.time() == dt.time.min
+            and end_local_datetime.date() - relative_to_start == dt.timedelta(days=1)
+        )
+        if end_local_datetime == day_end or ends_at_midnight:
             if self._locale["timeformat"] == "%H:%M":
                 attributes["end-style"] = "24:00"
                 tostr = "-"

@@ -10,6 +10,8 @@ may want to subscribe to `GitHub's tag feed
 0.14.2
 ======
 unreleased
+* FIX display the correct event end time on days when daylight saving time
+  starts or ends
 * FIX search matches text across folded lines in iCalendar files
 * FIX align weekday headings in ikhal for locales with single-letter weekday
   abbreviations, such as Hungarian

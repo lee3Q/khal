@@ -568,6 +568,21 @@ def test_format_24():
     )
 
 
+@pytest.mark.parametrize(
+    ("day", "end", "expected"),
+    [
+        (dt.date(2024, 3, 31), dt.datetime(2024, 4, 1), "19:30-24:00"),
+        (dt.date(2024, 10, 27), dt.datetime(2024, 10, 28), "19:30-24:00"),
+        (dt.date(2024, 10, 27), dt.datetime(2024, 10, 27, 23), "19:30-23:00"),
+    ],
+)
+def test_format_end_time_on_dst_transition(day, end, expected):
+    event = Event.fromString(_get_text("event_dt_simple"), **EVENT_KWARGS)
+    start = BERLIN.localize(dt.datetime.combine(day, dt.time(19, 30)))
+    event.update_start_end(start, BERLIN.localize(end))
+    assert event.attributes(day)["start-end-time-style"] == expected
+
+
 def test_invalid_format_string():
     event_dt = _get_text("event_dt_simple")
     event = Event.fromString(event_dt, **EVENT_KWARGS)
