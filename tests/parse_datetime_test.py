@@ -309,6 +309,13 @@ class TestGuessRangefstr:
         start, end = dt.datetime(2016, 1, 1, 10), dt.datetime(2016, 1, 1, 23, 59, 59, 999999)
         assert (start, end, False) == guessrangefstr("1.1.2016 10:00 eod", locale=LOCALE_BERLIN)
 
+    def test_end_at_midnight(self):
+        assert guessrangefstr("31.12.2016 18:00 24:00", locale=LOCALE_BERLIN) == (
+            dt.datetime(2016, 12, 31, 18),
+            dt.datetime(2017, 1, 1),
+            False,
+        )
+
     def test_start_and_week(self):
         assert (dt.datetime(2015, 12, 28), dt.datetime(2016, 1, 5), True) == guessrangefstr(
             "1.1.2016 week", locale=LOCALE_BERLIN
@@ -410,6 +417,12 @@ test_set_format_de = _create_testcases(
         "25.10.2013 18:00 24:00 Äwesöme Event",
         _create_vevent(
             "DTSTART;TZID=Europe/Berlin:20131025T180000", "DTEND;TZID=Europe/Berlin:20131026T000000"
+        ),
+    ),
+    (
+        "25.10.2013 00:00 24:00 Äwesöme Event",
+        _create_vevent(
+            "DTSTART;TZID=Europe/Berlin:20131025T000000", "DTEND;TZID=Europe/Berlin:20131026T000000"
         ),
     ),
     # start and end date same, explicit end date (but no year) given

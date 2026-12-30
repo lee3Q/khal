@@ -34,6 +34,8 @@ unreleased
 * FIX parsing dates without a year (e.g. ``khal new 17.03.``) no longer
   triggers a ``DeprecationWarning`` on Python 3.13+ and works with Python
   3.15, where such parsing raises an error
+* FIX treat an end time of ``24:00`` as midnight the next day, including
+  when listing events or creating an event that starts at ``00:00``
 
 0.14.1
 ======

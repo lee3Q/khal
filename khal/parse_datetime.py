@@ -417,7 +417,7 @@ def guessrangefstr(
                     )
                     if len(split) != 0:
                         continue
-                    if allday:
+                    if allday or (endstr == "24:00" and locale["timeformat"] == "%H:%M"):
                         end += dt.timedelta(days=1)
 
             if adjust_reasonably:
