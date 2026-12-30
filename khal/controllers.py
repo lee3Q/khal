@@ -607,17 +607,16 @@ def edit_event(event, collection, locale, allow_quit=False, width=80):
             default_alarms = []
             for a in event.alarms:
                 s = parse_datetime.timedelta2str(-1 * a[0])
-                default_alarms.append(s)
+                default_alarms.append(s or "0m")
 
             default = ", ".join(default_alarms)
             if not default:
                 default = "None"
             alarm = prompt('alarm (or "None")', default)
-            if alarm == "None":
-                alarm = ""
+            durations = [] if alarm == "None" else alarm.split(",")
             alarm_list = []
             try:
-                for a in alarm.split(","):
+                for a in durations:
                     alarm_trig = -1 * parse_datetime.guesstimedeltafstr(a.strip())
                     new_alarm = (alarm_trig, event.description)
                     alarm_list += [new_alarm]

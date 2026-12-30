@@ -1109,6 +1109,28 @@ def test_edit_invalid_alarm_prompts_again(runner, invalid):
     assert "TRIGGER:-PT30M" in event.read()
 
 
+@freeze_time("2015-6-1 8:00")
+@pytest.mark.parametrize(
+    ("initial", "response", "expected"),
+    [("15m,1h", "None", []), ("", "", []), ("0m", "", [0])],
+)
+def test_edit_alarms(runner, initial, response, expected):
+    runner = runner()
+    args = ["new", "today", "18:00", "myevent"]
+    if initial:
+        args.extend(["--alarms", initial])
+    result = runner.invoke(main_khal, args)
+    assert not result.exception
+
+    result = runner.invoke(main_khal, ["edit", "myevent"], input=f"a\n{response}\nn\n")
+    assert not result.exception
+
+    result = runner.invoke(main_khal, ["at", "--json", "alarms-list", "18:30"])
+    assert not result.exception
+    alarms = json.loads(result.output)[0]["alarms-list"]
+    assert [alarm["delta"] for alarm in alarms] == expected
+
+
 def test_new_interactive_invalid_alarm_does_not_lose_session(runner):
     runner = runner()
 
