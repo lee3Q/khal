@@ -1062,6 +1062,18 @@ def test_new(runner):
     assert result.output.startswith(str(runner.tmpdir))
 
 
+def test_new_multiple_categories(runner):
+    runner = runner(print_new="path")
+
+    result = runner.invoke(
+        main_khal, ["new", "--categories", "Work, Personal", "13.03.2016", "Visit"]
+    )
+
+    assert not result.exception
+    with open(result.output.strip()) as event:
+        assert "CATEGORIES:Work,Personal" in event.read().splitlines()
+
+
 def test_new_format(runner):
     runner = runner(print_new="event")
 
