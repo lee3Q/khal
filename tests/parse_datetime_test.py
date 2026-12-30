@@ -612,6 +612,29 @@ def test_guessdatetimefstr_dateformat_with_trailing_space_raises_parse_error():
         guessdatetimefstr(["17.03."], locale, default_day=dt.date(2024, 1, 1))
 
 
+@pytest.mark.parametrize("time_parts", [["02:00", "PM"], ["02:00 PM"]])
+@freeze_time("2016-09-19")
+def test_time_with_meridiem_keeps_remaining_words(time_parts):
+    locale = dict(LOCALE_BERLIN, timeformat="%I:%M %p")
+    words = ["tomorrow", *time_parts, "Meeting"]
+    assert guessdatetimefstr(words, locale) == (dt.datetime(2016, 9, 20, 14), False)
+    assert words == ["Meeting"]
+
+
+@freeze_time("2016-09-19")
+def test_time_with_meridiem():
+    locale = dict(LOCALE_BERLIN, timeformat="%I:%M %p")
+    event = eventinfofstr(
+        "tomorrow 02:00 PM 03:30 PM Meeting",
+        locale,
+        default_event_duration=dt.timedelta(hours=1),
+        default_dayevent_duration=dt.timedelta(days=1),
+    )
+    assert event["dtstart"] == dt.datetime(2016, 9, 20, 14)
+    assert event["dtend"] == dt.datetime(2016, 9, 20, 15, 30)
+    assert event["summary"] == "Meeting"
+
+
 test_set_description = _create_testcases(
     # now events where the start date has to be inferred, too
     # today

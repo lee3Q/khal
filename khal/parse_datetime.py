@@ -40,18 +40,20 @@ logger = logging.getLogger("khal")
 
 
 def timefstr(dtime_list: list[str], timeformat: str) -> dt.datetime:
-    """converts the first item of a list (a time as a string) to a datetimeobject
+    """converts the leading time in a list to a datetimeobject
 
     where the date is today and the time is given by a string
     removes "used" elements of list.
     """
     if len(dtime_list) == 0:
         raise ValueError()
-    datetime_start = dt.datetime.strptime(dtime_list[0], timeformat)
+    # A time such as "02:00 PM" can arrive as one argument or two.
+    parts = 1 if " " in dtime_list[0] else timeformat.count(" ") + 1
+    datetime_start = dt.datetime.strptime(" ".join(dtime_list[:parts]), timeformat)
     time_start = dt.time(*datetime_start.timetuple()[3:5])
     day_start = dt.date.today()
     dtstart = dt.datetime.combine(day_start, time_start)
-    dtime_list.pop(0)
+    del dtime_list[:parts]
     return dtstart
 
 
@@ -212,9 +214,9 @@ def datetimefstr_weekday(dtime_list: list[str], timeformat: str, infer_year: boo
     if len(dtime_list) == 0:
         raise ValueError()
     day = calc_day(dtime_list[0])
-    this_time = timefstr(dtime_list[1:], timeformat)
-    dtime_list.pop(0)
-    dtime_list.pop(0)  # we need to pop twice as timefstr gets a copy
+    remaining = dtime_list[1:]
+    this_time = timefstr(remaining, timeformat)
+    dtime_list[:] = remaining
     dtime = dt.datetime.combine(day, this_time.time())
     return dtime
 

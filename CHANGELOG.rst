@@ -10,6 +10,8 @@ may want to subscribe to `GitHub's tag feed
 0.14.2
 ======
 unreleased
+* FIX ``khal new`` now parses times such as ``02:00 PM`` with the 12-hour
+  format offered by ``khal configure``, including after a weekday or ``tomorrow``
 * FIX search matches text across folded lines in iCalendar files
 * FIX align weekday headings in ikhal for locales with single-letter weekday
   abbreviations, such as Hungarian
